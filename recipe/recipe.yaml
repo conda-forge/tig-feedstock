@@ -1,0 +1,46 @@
+schema_version: 1
+
+context:
+  version: "2.6.1"
+
+package:
+  name: tig
+  version: ${{ version }}
+
+source:
+  url: https://github.com/jonas/tig/releases/download/tig-${{ version }}/tig-${{ version }}.tar.gz
+  sha256: 5adeabdcd93aa0423d618da8b878b53482bef6e0e9e1fe224acc0f18031fe91e
+
+build:
+  number: 1
+  skip: win
+  script:
+    - PKG_CONFIG="${PKG_CONFIG:-pkgconf}" ./configure --prefix="$PREFIX" --build="$BUILD" --host="$HOST"
+    - make -j"$CPU_COUNT"
+    - make install
+
+requirements:
+  build:
+    - ${{ compiler('c') }}
+    - ${{ stdlib('c') }}
+    - pkgconf
+    - make
+  host:
+    - pcre2
+    - ncurses
+
+tests:
+  - script: tig --version
+
+about:
+  homepage: https://jonas.github.io/tig/
+  repository: https://github.com/jonas/tig
+  summary: Text-mode interface for Git
+  license: GPL-2.0-or-later
+  license_file: COPYING
+
+extra:
+  recipe-maintainers:
+    - wolfv
+    - tdejager
+    - dbast
